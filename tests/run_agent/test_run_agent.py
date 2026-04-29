@@ -2712,8 +2712,8 @@ class TestRunConversation:
     def test_minimax_delta_overflow_keeps_known_context_length(self, agent):
         """MiniMax reports overflow deltas like 'limit (2013)' without the real window.
 
-        Keep the known 204,800-token window and compress instead of probing down
-        to the generic 128K fallback tier.
+        Keep the known 204,800-token window and compress instead of falling
+        back to the generic fallback tier.
         """
         self._setup_agent(agent)
         agent.provider = "minimax"

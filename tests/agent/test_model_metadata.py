@@ -160,7 +160,7 @@ class TestDefaultContextLengths:
 
     def test_grok_substring_matching(self):
         # Longest-first substring matching must resolve the real xAI model
-        # IDs to the correct fallback entries without 128k probe-down.
+        # IDs to the correct fallback entries without generic probe-down.
         from agent.model_metadata import get_model_context_length
         from unittest.mock import patch as mock_patch
 
@@ -210,7 +210,7 @@ class TestDefaultContextLengths:
 
         # Longest-first substring matching must resolve both the bare V4
         # ids (native DeepSeek) and the vendor-prefixed forms (OpenRouter
-        # / Nous Portal) to 1M without probing down to the legacy 128K
+        # / Nous Portal) to 1M without probing down to the legacy
         # ``deepseek`` substring fallback.
         with mock_patch("agent.model_metadata.fetch_model_metadata", return_value={}), \
              mock_patch("agent.model_metadata.fetch_endpoint_model_metadata", return_value={}), \
@@ -480,19 +480,19 @@ class TestGetModelContextLength:
 
     @patch("agent.model_metadata.fetch_model_metadata")
     def test_qwen3_coder_plus_context_length(self, mock_fetch):
-        """qwen3-coder-plus has a 1M context window, not the generic 128K Qwen default."""
+        """qwen3-coder-plus has a 1M context window, not the generic Qwen fallback."""
         mock_fetch.return_value = {}
         assert get_model_context_length("qwen3-coder-plus") == 1000000
 
     @patch("agent.model_metadata.fetch_model_metadata")
     def test_qwen3_coder_context_length(self, mock_fetch):
-        """qwen3-coder has a 256K context window, not the generic 128K Qwen default."""
+        """qwen3-coder has a 256K context window, not the generic Qwen fallback."""
         mock_fetch.return_value = {}
         assert get_model_context_length("qwen3-coder") == 262144
 
     @patch("agent.model_metadata.fetch_model_metadata")
     def test_qwen_generic_context_length(self, mock_fetch):
-        """Generic qwen models still get the 128K default."""
+        """Generic qwen models still use the broad-family Qwen fallback."""
         mock_fetch.return_value = {}
         assert get_model_context_length("qwen3-plus") == 131072
 
@@ -638,7 +638,7 @@ class TestBedrockContextResolution:
     Bug: because ``bedrock-runtime.<region>.amazonaws.com`` is not listed in
     ``_URL_TO_PROVIDER``, ``_is_known_provider_base_url`` returned False and
     the custom-endpoint probe at step 2 ran first — fetching ``/models`` from
-    Bedrock (which it doesn't serve), returning the 128K default-fallback
+    Bedrock (which it doesn't serve), returning the default fallback
     before execution ever reached the Bedrock branch.
 
     Fix: promote the Bedrock branch ahead of the custom-endpoint probe.
@@ -653,7 +653,7 @@ class TestBedrockContextResolution:
             base_url="https://bedrock-runtime.us-east-1.amazonaws.com",
         )
         # Must return the static Bedrock table value (200K for Claude),
-        # NOT DEFAULT_FALLBACK_CONTEXT (128K).
+        # NOT DEFAULT_FALLBACK_CONTEXT.
         assert ctx == 200000
         mock_fetch.assert_not_called()
 

@@ -5522,7 +5522,7 @@ class GatewayRunner:
 
         Surfaces model, provider, context length, and endpoint so gateway
         users can immediately see if context detection went wrong (e.g.
-        local models falling to the 128K default).
+        local models falling to the 256K default fallback).
         """
         from agent.model_metadata import get_model_context_length, DEFAULT_FALLBACK_CONTEXT
 
