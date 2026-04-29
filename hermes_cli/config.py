@@ -2516,7 +2516,7 @@ def get_custom_provider_context_length(
 
     Before this helper existed, the lookup was duplicated in ``run_agent.py``'s
     startup path only; every other path (notably ``/model`` switch) fell back
-    to the 128K default.  See #15779.
+    to the 256K default.  See #15779.
     """
     if not model or not base_url:
         return None

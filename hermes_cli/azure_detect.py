@@ -275,7 +275,7 @@ def detect(base_url: str, api_key: str) -> DetectionResult:
 
 def lookup_context_length(model: str, base_url: str, api_key: str) -> Optional[int]:
     """Thin wrapper around :func:`agent.model_metadata.get_model_context_length`
-    that returns ``None`` when only the fallback default (128k) would
+    that returns ``None`` when only the fallback default (currently 256K) would
     fire, so the wizard can distinguish "we actually know this" from
     "we guessed."""
     try:

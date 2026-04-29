@@ -7462,7 +7462,7 @@ class AIAgent:
             # causing oversized sessions to overflow the fallback.
             # Also pass _config_context_length so the explicit config override
             # (model.context_length in config.yaml) is respected — without this,
-            # the fallback activation drops to 128K even when config says 204800.
+            # fallback activation can ignore a larger configured window.
             if hasattr(self, 'context_compressor') and self.context_compressor:
                 from agent.model_metadata import get_model_context_length
                 fb_context_length = get_model_context_length(
